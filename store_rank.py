@@ -64,6 +64,9 @@ def summarize(items, top=10):
             head += "  %s: %s" % (summary.get("highlight_username"), {
                 "ranked": "ranked at %s" % summary.get("highlight_positions"),
                 "not_in_top_n": "not in the top %s" % summary.get("searched_depth"),
+                "beyond_depth": "not in the top %s (may rank further down)" % summary.get("searched_depth"),
+                "hidden_by_store_filter": "hidden by the Store's default safety filter (unfiltered rank %s)"
+                                          % (summary.get("unfiltered_positions") or "-"),
                 "not_indexed": "no public Store listings (not indexed)"}.get(status, status))
         out.append(head)
         for r in [r for r in rows if r.get("type") == "listing_rank"][:top]:
@@ -73,7 +76,8 @@ def summarize(items, top=10):
             if r.get("type") in ("no_results", "error"):
                 out.append("  [%s] %s" % (r["type"], r.get("note") or r.get("reason") or ""))
     for r in items:
-        if r.get("type") == "not_indexed" or (r.get("type") == "error" and r.get("query") is None):
+        if r.get("type") in ("not_indexed", "hidden_by_store_filter") or (
+                r.get("type") == "error" and r.get("query") is None):
             out.append("[%s] %s" % (r["type"], r.get("note") or r.get("reason") or ""))
     out.append("Rank = position in the Store search API's default order (not Google, not the apify.com search box).")
     return "\n".join(out)
